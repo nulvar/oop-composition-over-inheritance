@@ -1,5 +1,5 @@
 ﻿# Assignment: Composition over Inheritance (C++)
 
-- **Student Name:** <Ho va ten cua ban>
-- **Student ID:** <MSSV cua ban>
+- **Student Name:** Hồ Quốc Huy
+- **Student ID:** 25120335
 - **Language:** C++ (C++17)

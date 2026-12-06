@@ -5,7 +5,7 @@
 #include <vector>
 using namespace std;
 
-// ===================== 1. INTERFACES (ABSTRACT CLASSES) =====================
+// Interfaces (Abstract Base Classes)
 class IMovement {
 public:
     virtual ~IMovement() = default;
@@ -24,8 +24,7 @@ public:
     virtual void defend(const string& name) const = 0;
 };
 
-// ===================== 2. CONCRETE BEHAVIORS =====================
-// --- Movement behaviors ---
+// Concrete Movement Behaviors
 class WalkMovement : public IMovement {
 public:
     void move(const string& name) const override {
@@ -36,12 +35,11 @@ public:
 class FlyMovement : public IMovement {
 public:
     void move(const string& name) const override {
-        // TODO: Tu viet hanh vi bay
-        cout << " Move: " << name << " flies through air.\n";
+        cout << "  Move:   " << name << " flies through the air.\n";
     }
 };
 
-// --- Attack behaviors ---
+// Concrete Attack Behaviors
 class SwordAttack : public IAttack {
 public:
     void attack(const string& name) const override {
@@ -52,20 +50,18 @@ public:
 class BowAttack : public IAttack {
 public:
     void attack(const string& name) const override {
-        // TODO: Tu viet hanh vi ban cung
-        cout << " Attack: " << name << " shoot arrows (35 dmg).\n";
+        cout << "  Attack: " << name << " shoots arrows (35 dmg).\n";
     }
 };
 
 class MagicAttack : public IAttack {
 public:
     void attack(const string& name) const override {
-        // TODO: Tu viet hanh vi tan cong phep thuat
-        cout << " Attack: " << name << " casts a fireball (40 dmg).\n";
+        cout << "  Attack: " << name << " casts a fireball (40 dmg).\n";
     }
 };
 
-// --- Defense behaviors ---
+// Concrete Defense Behaviors
 class ShieldDefense : public IDefense {
 public:
     void defend(const string& name) const override {
@@ -76,20 +72,18 @@ public:
 class DodgeDefense : public IDefense {
 public:
     void defend(const string& name) const override {
-        // TODO: Tu viet hanh vi ne don
-        cout << " Defend: " << name << " dodge.\n";
+        cout << "  Defend: " << name << " dodges the attack.\n";
     }
 };
 
 class BarrierDefense : public IDefense {
 public:
     void defend(const string& name) const override {
-        // TODO: Tu viet hanh vi tao la chan phep
-        cout << " Defend: " << name << " magic barrier.\n";
+        cout << "  Defend: " << name << " raises a magic barrier.\n";
     }
 };
 
-// ===================== 3. CHARACTER (COMPOSITION: HAS-A) =====================
+// Character using Composition (HAS-A)
 class Character {
 private:
     string name;
@@ -101,38 +95,32 @@ public:
     Character(const string& name, IMovement* move, IAttack* atk, IDefense* def)
         : name(name), movement(move), attackBehavior(atk), defense(def) {}
 
-    // Cam copy de tranh loi double-free khi dung raw pointer (Rule of Three)
+    // Prevent copying to avoid double-free with raw pointers (Rule of Three)
     Character(const Character&) = delete;
     Character& operator=(const Character&) = delete;
 
     ~Character() {
-        // TODO (QUAN TRONG): Giai phong bo nho cho movement, attackBehavior, defense
         delete movement;
         delete attackBehavior;
         delete defense;
     }
 
-    // Thay doi hanh vi tai RUNTIME
     void setMovement(IMovement* newMove) {
-        // TODO (QUAN TRONG): Kiem tra newMove != nullptr va newMove != movement,
-        // sau do delete movement cu truoc khi gan newMove
-        if(newMove != nullptr && newMove != movement){
+        if (newMove != nullptr && newMove != movement) {
             delete movement;
             movement = newMove;
         }
     }
 
     void setAttack(IAttack* newAttack) {
-        // TODO (QUAN TRONG): Tuong tu setMovement cho attackBehavior
-        if(newAttack != nullptr && newAttack != attackBehavior){
+        if (newAttack != nullptr && newAttack != attackBehavior) {
             delete attackBehavior;
             attackBehavior = newAttack;
         }
     }
 
     void setDefense(IDefense* newDefense) {
-        // TODO (QUAN TRONG): Tuong tu setMovement cho defense
-        if(newDefense != nullptr && newDefense != defense){
+        if (newDefense != nullptr && newDefense != defense) {
             delete defense;
             defense = newDefense;
         }
@@ -146,17 +134,14 @@ public:
     }
 };
 
-// ===================== 4. MAIN (3 TESTS DOI CHIEU BAN KE THUA) =====================
 int main() {
     cout << "Student: Ho Quoc Huy - ID: 25120335\n";
     cout << "Demo: Game Characters using COMPOSITION\n\n";
 
-    // --- Test 1: Tao lai dung 4 nhan vat (chu y Paladin KHONG can class moi!) ---
+    // Test 1: Assembling 4 characters without extra subclasses
     cout << "--- Test 1: Assembling 4 Characters without Subclasses ---\n";
     Character arthur("Arthur", new WalkMovement(), new SwordAttack(), new ShieldDefense());
     Character merlin("Merlin", new FlyMovement(), new MagicAttack(), new BarrierDefense());
-    // TODO: Tao robin (Walk + Bow + Dodge) va galahad (Fly + Sword + Shield)
-    // sau do goi performTurn() cho ca 4 nhan vat.
     Character robin("Robin", new WalkMovement(), new BowAttack(), new DodgeDefense());
     Character galahad("Galahad", new FlyMovement(), new SwordAttack(), new ShieldDefense());
 
@@ -165,12 +150,8 @@ int main() {
     robin.performTurn();
     galahad.performTurn();
 
-    // --- Test 2: So sanh so luong lop (Khac phuc Subclass Explosion) ---
-    cout << "--- Test 2: Class Count Comparison ---\n";
-    // TODO: In phep tinh doi chieu voi ban Ke thua:
-    // 3 + 3 + 3 = 9 concrete behavior classes (thay vi 3 x 3 x 3 = 27 subclasses).
-    // Them 1 Move (Teleport) + 1 Attack (Spear) chi can them 2 lop (tong 11),
-    // thay vi phai them 21 lop con (len 48 lop) nhu Ke thua!
+    // Test 2: Class count comparison (M * A * D vs M + A + D)
+    cout << "\n--- Test 2: Class Count Comparison ---\n";
     int moves = 3, attacks = 3, defenses = 3;
     int inheritanceClasses = moves * attacks * defenses;
     int compositionClasses = moves + attacks + defenses;
@@ -184,12 +165,9 @@ int main() {
          << " subclasses (+" << (newMoves * newAttacks * defenses - inheritanceClasses) << " classes!)\n";
     cout << "  Composition grows to:    " << (newMoves + newAttacks + defenses)
          << " behavior classes (+" << ((newMoves + newAttacks + defenses) - compositionClasses) << " classes)\n\n";
-    // --- Test 3: Doi hanh vi tai RUNTIME (Diem manh nhat cua Composition) ---
+
+    // Test 3: Runtime behavior change preserving object identity
     cout << "--- Test 3: Runtime Behavior Change ---\n";
-    // TODO:
-    // 1. In thong bao: Arthur picks up a Bow and drinks a Flying Potion!
-    // 2. Goi arthur.setAttack(new BowAttack()); va arthur.setMovement(new FlyMovement());
-    // 3. Goi lai arthur.performTurn(); -> Quan sat Arthur doi hanh vi NGAY TREN CUNG DOI TUONG!
     cout << "Before pickup (object address: " << &arthur << "):\n";
     arthur.performTurn();
 
@@ -199,5 +177,6 @@ int main() {
 
     cout << "After pickup  (object address: " << &arthur << "):\n";
     arthur.performTurn();
+
     return 0;
 }
